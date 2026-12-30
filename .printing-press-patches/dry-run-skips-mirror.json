@@ -1,0 +1,15 @@
+{
+  "schema_version": 2,
+  "id": "dry-run-skips-mirror",
+  "applied_at": "2026-12-30",
+  "base_run_id": "20260622-151431-06e611a5",
+  "base_printing_press_version": "4.25.0",
+  "summary": "Skip writeThroughCache for dry-run reads in auto mode.",
+  "reason": "A dry-run response contains a request preview with no record ID. Caching it creates a database and emits a misleading warning about missing offline data.",
+  "files": [
+    "internal/cli/data_source.go",
+    "internal/cli/data_source_mirror_test.go",
+    "internal/cli/testdata/dryrun.golden.jsonl"
+  ],
+  "validated_outcome": "The tabs dry run creates no data.db. Only 524 GET warnings disappeared across 1,042 dry runs. Request previews, stdout and exit codes are unchanged."
+}
