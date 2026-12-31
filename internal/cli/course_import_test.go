@@ -173,7 +173,7 @@ func writeTestPackage(t *testing.T, files ...string) string {
 	if err := zw.Close(); err != nil {
 		t.Fatal(err)
 	}
-	out.Close()
+	_ = out.Close()
 	return path
 }
 
@@ -344,7 +344,7 @@ func TestDetectMigrationType(t *testing.T) {
 		t.Error("zip without a manifest should need --type")
 	}
 	notZip := filepath.Join(t.TempDir(), "x.imscc")
-	os.WriteFile(notZip, []byte("not a zip"), 0o644)
+	_ = os.WriteFile(notZip, []byte("not a zip"), 0o644)
 	if _, err := detectMigrationType(notZip); err == nil {
 		t.Error("non-zip should need --type")
 	}

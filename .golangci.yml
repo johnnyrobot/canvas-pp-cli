@@ -14,8 +14,18 @@ linters:
     - noctx
     - rowserrcheck
     - sqlclosecheck
+  exclusions:
+    generated: lax
+  settings:
+    errcheck:
+      exclude-functions:
+        - fmt.Fprintf
+        - fmt.Fprintln
+        - fmt.Fprint
 
 formatters:
   enable:
     - gofmt
     - goimports
+  exclusions:
+    generated: lax
