@@ -268,11 +268,6 @@ func (c *Client) validateCachedRequestAuth(ctx context.Context) error {
 	return nil
 }
 
-func (c *Client) ProbeGet(ctx context.Context, path string) (int, error) {
-	_, status, err := c.do(ctx, "GET", path, nil, nil, nil)
-	return status, err
-}
-
 func (c *Client) cacheKey(path string, params map[string]string) string {
 	key := path
 	key += "|base_url=" + c.BaseURL
@@ -335,14 +330,6 @@ func (c *Client) PostWithParams(ctx context.Context, path string, params map[str
 	return c.do(ctx, "POST", path, params, body, nil)
 }
 
-func (c *Client) PostWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "POST", path, nil, body, headers)
-}
-
-func (c *Client) PostWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "POST", path, params, body, headers)
-}
-
 // PostQueryWithParams is a POST that does not mutate remote state — used
 // by read-only operations that ride a mutating verb on the wire (GraphQL
 // queries, JSON-RPC reads, POST-based search endpoints). The verify-mode
@@ -350,12 +337,6 @@ func (c *Client) PostWithParamsAndHeaders(ctx context.Context, path string, para
 // real transport even under PRINTING_PRESS_VERIFY=1 without LIVE_HTTP=1.
 func (c *Client) PostQueryWithParams(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
 	return c.doRead(ctx, "POST", path, params, body, nil)
-}
-
-// PostQueryWithParamsAndHeaders is the headers-aware counterpart to
-// PostQueryWithParams. See PostQueryWithParams for the verify-mode rationale.
-func (c *Client) PostQueryWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.doRead(ctx, "POST", path, params, body, headers)
 }
 
 func (c *Client) Delete(ctx context.Context, path string) (json.RawMessage, int, error) {
@@ -366,60 +347,12 @@ func (c *Client) DeleteWithParams(ctx context.Context, path string, params map[s
 	return c.do(ctx, "DELETE", path, params, nil, nil)
 }
 
-func (c *Client) DeleteWithBody(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, body, nil)
-}
-
-func (c *Client) DeleteWithParamsAndBody(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, params, body, nil)
-}
-
-func (c *Client) DeleteWithHeaders(ctx context.Context, path string, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, nil, headers)
-}
-
-func (c *Client) DeleteWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, params, nil, headers)
-}
-
-func (c *Client) DeleteWithBodyAndHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, nil, body, headers)
-}
-
-func (c *Client) DeleteWithParamsAndBodyAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "DELETE", path, params, body, headers)
-}
-
 func (c *Client) Put(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
 	return c.do(ctx, "PUT", path, nil, body, nil)
 }
 
 func (c *Client) PutWithParams(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
 	return c.do(ctx, "PUT", path, params, body, nil)
-}
-
-func (c *Client) PutWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PUT", path, nil, body, headers)
-}
-
-func (c *Client) PutWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PUT", path, params, body, headers)
-}
-
-func (c *Client) Patch(ctx context.Context, path string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, nil, body, nil)
-}
-
-func (c *Client) PatchWithParams(ctx context.Context, path string, params map[string]string, body any) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, params, body, nil)
-}
-
-func (c *Client) PatchWithHeaders(ctx context.Context, path string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, nil, body, headers)
-}
-
-func (c *Client) PatchWithParamsAndHeaders(ctx context.Context, path string, params map[string]string, body any, headers map[string]string) (json.RawMessage, int, error) {
-	return c.do(ctx, "PATCH", path, params, body, headers)
 }
 
 // isMutatingVerb reports whether the HTTP method writes server state.
@@ -805,13 +738,6 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 	}
 	fmt.Fprintf(os.Stderr, "\n(dry run - no request sent)\n")
 	return json.RawMessage(`{"dry_run": true}`), 0, nil
-}
-
-func (c *Client) ConfiguredTimeout() time.Duration {
-	if c.HTTPClient != nil && c.HTTPClient.Timeout > 0 {
-		return c.HTTPClient.Timeout
-	}
-	return 60 * time.Second
 }
 
 func (c *Client) authHeader(ctx context.Context) (string, error) {
