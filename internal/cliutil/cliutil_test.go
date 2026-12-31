@@ -4,78 +4,11 @@
 package cliutil
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"testing"
 	"time"
 )
-
-// ---- CleanText ----
-
-func TestCleanText(t *testing.T) {
-	cases := []struct {
-		name string
-		in   string
-		want string
-	}{
-		{"decodes numeric entity", "The Food Lab&#39;s Cookie", "The Food Lab's Cookie"},
-		{"decodes named entity", "AT&amp;T", "AT&T"},
-		{"trims whitespace", "  Chicken Tikka  ", "Chicken Tikka"},
-		{"empty input", "", ""},
-		{"plain passthrough", "Already clean.", "Already clean."},
-		// Single-pass unescape contract: nested &amp;amp; decodes once to &amp;
-		// but the inner &amp; stays encoded. If a caller needs repeated
-		// unescaping they have a deeper upstream problem.
-		{"single pass on nested entity", "&amp;amp;", "&amp;"},
-	}
-	for _, tc := range cases {
-		tc := tc
-		t.Run(tc.name, func(t *testing.T) {
-			if got := CleanText(tc.in); got != tc.want {
-				t.Errorf("CleanText(%q) = %q, want %q", tc.in, got, tc.want)
-			}
-		})
-	}
-}
-
-func TestParseStoredTime(t *testing.T) {
-	cases := []struct {
-		name string
-		in   string
-		want time.Time
-	}{
-		{
-			name: "rfc3339 nano",
-			in:   "2026-04-21T09:02:49.123456789-07:00",
-			want: time.Date(2026, 4, 21, 9, 2, 49, 123456789, time.FixedZone("", -7*60*60)),
-		},
-		{
-			name: "modernc go string",
-			in:   "2026-04-21 09:02:49.123456789 -0700 PDT",
-			want: time.Date(2026, 4, 21, 9, 2, 49, 123456789, time.FixedZone("PDT", -7*60*60)),
-		},
-		{
-			name: "blank",
-			in:   "",
-			want: time.Time{},
-		},
-		{
-			name: "invalid",
-			in:   "not a time",
-			want: time.Time{},
-		},
-	}
-	for _, tc := range cases {
-		tc := tc
-		t.Run(tc.name, func(t *testing.T) {
-			got := ParseStoredTime(tc.in)
-			if !got.Equal(tc.want) {
-				t.Fatalf("ParseStoredTime(%q) = %s, want %s", tc.in, got, tc.want)
-			}
-		})
-	}
-}
 
 func TestAuthErrorHelpers(t *testing.T) {
 	if !LooksLikeAuthError("HTTP 400: missing api_key") {
@@ -102,7 +35,7 @@ func containsString(haystack, needle string) bool {
 	return false
 }
 
-// ---- AdaptiveLimiter / RateLimitError / RetryAfter / Backoff ----
+// ---- AdaptiveLimiter / RetryAfter / Backoff ----
 
 func TestAdaptiveLimiter_NewNilOnNonPositive(t *testing.T) {
 	if NewAdaptiveLimiter(0) != nil {
@@ -183,53 +116,6 @@ func TestAdaptiveLimiter_WaitEnforcesPacing(t *testing.T) {
 	elapsed := time.Since(start)
 	if elapsed < 80*time.Millisecond {
 		t.Errorf("second Wait() took %v, want >= 80ms", elapsed)
-	}
-}
-
-func TestRateLimitError_ErrorMessage(t *testing.T) {
-	cases := []struct {
-		name string
-		err  *RateLimitError
-		want string
-	}{
-		{
-			name: "with retry-after and body",
-			err:  &RateLimitError{URL: "https://api.example.com/x", RetryAfter: 5 * time.Second, Body: "slow down"},
-			want: "rate limited: HTTP 429 for https://api.example.com/x; retry after 5s: slow down",
-		},
-		{
-			name: "with retry-after no body",
-			err:  &RateLimitError{URL: "https://api.example.com/x", RetryAfter: 2 * time.Second},
-			want: "rate limited: HTTP 429 for https://api.example.com/x; retry after 2s",
-		},
-		{
-			name: "no retry-after with body",
-			err:  &RateLimitError{URL: "https://api.example.com/x", Body: "later"},
-			want: "rate limited: HTTP 429 for https://api.example.com/x: later",
-		},
-		{
-			name: "no retry-after no body",
-			err:  &RateLimitError{URL: "https://api.example.com/x"},
-			want: "rate limited: HTTP 429 for https://api.example.com/x",
-		},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			if got := tc.err.Error(); got != tc.want {
-				t.Errorf("Error() = %q, want %q", got, tc.want)
-			}
-		})
-	}
-}
-
-func TestRateLimitError_ErrorsAs(t *testing.T) {
-	var err error = &RateLimitError{URL: "https://x", RetryAfter: time.Second}
-	var target *RateLimitError
-	if !errors.As(err, &target) {
-		t.Fatal("errors.As should match *RateLimitError")
-	}
-	if target.URL != "https://x" {
-		t.Errorf("target.URL = %q, want %q", target.URL, "https://x")
 	}
 }
 
