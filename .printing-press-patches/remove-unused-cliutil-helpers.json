@@ -4,11 +4,12 @@
   "applied_at": "2026-12-31",
   "base_run_id": "20260622-151431-06e611a5",
   "base_printing_press_version": "4.25.0",
-  "summary": "Remove the unused fan-out helper and its 13 tests.",
-  "reason": "deadcode flagged internal/cliutil/fanout.go as unreachable; the only callers were the 13 TestFanout* tests in cliutil_test.go, so both went together.",
+  "summary": "Remove the unused fan-out helper, the unused reachability probe and their tests.",
+  "reason": "deadcode flagged internal/cliutil/fanout.go and internal/cliutil/probe.go as unreachable; the only callers were the TestFanout* and TestProbeReachable_* tests in cliutil_test.go, so both went together.",
   "files": [
     "internal/cliutil/fanout.go",
+    "internal/cliutil/probe.go",
     "internal/cliutil/cliutil_test.go"
   ],
-  "validated_outcome": "Gate passes; top-level tests dropped by exactly 13 (372 -> 359); no non-test file references Fanout."
+  "validated_outcome": "Gate passes; top-level tests dropped by exactly 21 (372 -> 351); no non-test file references Fanout or ProbeReachable."
 }
