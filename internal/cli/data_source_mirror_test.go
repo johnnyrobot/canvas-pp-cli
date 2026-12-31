@@ -95,7 +95,7 @@ func TestWriteMutationResponseToStore_WarnsOnlyOnce(t *testing.T) {
 	breakTheStore(t)
 
 	out := captureStderr(t, func() {
-		for i := 0; i < 5; i++ {
+		for range 5 {
 			writeMutationResponseToStore(context.Background(), "courses",
 				json.RawMessage(`{"id":"1"}`), "")
 		}

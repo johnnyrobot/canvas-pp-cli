@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -161,10 +162,8 @@ func CanvasBuilderMessage(body []byte) (string, bool) {
 		if tooManyChanges(e.Message) {
 			return e.Message, true
 		}
-		for _, known := range gatewayMessages {
-			if e.Message == known {
-				return e.Message, true
-			}
+		if slices.Contains(gatewayMessages, e.Message) {
+			return e.Message, true
 		}
 	}
 	return "", false
@@ -176,10 +175,7 @@ func formatWait(d time.Duration) string {
 	if d >= time.Minute && d%time.Minute == 0 {
 		return plural(int(d/time.Minute), "minute")
 	}
-	seconds := int(d.Round(time.Second) / time.Second)
-	if seconds < 1 {
-		seconds = 1
-	}
+	seconds := max(int(d.Round(time.Second)/time.Second), 1)
 	return plural(seconds, "second")
 }
 

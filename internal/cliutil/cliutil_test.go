@@ -79,7 +79,7 @@ func TestAdaptiveLimiter_HalvesOnRateLimit(t *testing.T) {
 
 func TestAdaptiveLimiter_FloorsAtHalfRPS(t *testing.T) {
 	l := NewAdaptiveLimiter(2.0)
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		l.OnRateLimit()
 	}
 	if got := l.Rate(); got < 0.5 {

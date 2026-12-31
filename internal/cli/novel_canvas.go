@@ -17,6 +17,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -125,9 +126,7 @@ func canvasFetchList(ctx context.Context, c *client.Client, path string, params 
 		maxPages = 1
 	}
 	p := map[string]string{}
-	for k, v := range params {
-		p[k] = v
-	}
+	maps.Copy(p, params)
 	if p["per_page"] == "" {
 		p["per_page"] = "100"
 	}

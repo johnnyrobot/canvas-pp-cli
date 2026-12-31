@@ -37,13 +37,13 @@ func TestStoreWrite_NoSQLITE_BUSY_HighConcurrency(t *testing.T) {
 	var wg sync.WaitGroup
 	errCh := make(chan error, goroutines*3)
 
-	for g := 0; g < goroutines; g++ {
+	for g := range goroutines {
 		wg.Add(1)
 		go func(gid int) {
 			defer wg.Done()
 			rt := fmt.Sprintf("rt_%d", gid)
 			items := make([]json.RawMessage, 0, itemsPerBatch)
-			for i := 0; i < itemsPerBatch; i++ {
+			for i := range itemsPerBatch {
 				items = append(items, json.RawMessage(fmt.Sprintf(`{"id": "g%d-i%d"}`, gid, i)))
 			}
 			if _, _, err := s.UpsertBatch(rt, items); err != nil {

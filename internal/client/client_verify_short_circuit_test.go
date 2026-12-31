@@ -57,7 +57,6 @@ func newClientWithRecorder(t *testing.T) (*Client, *recordingRoundTripper) {
 // drifts as part of every printed CLI's own go-test pass.
 func TestClient_VerifyShortCircuit_MutatingVerbs(t *testing.T) {
 	for _, verb := range []string{"DELETE", "POST", "PUT", "PATCH"} {
-		verb := verb
 		t.Run(verb, func(t *testing.T) {
 			t.Setenv("PRINTING_PRESS_VERIFY", "1")
 			// LIVE_HTTP must NOT be set for the short-circuit branch.
@@ -153,7 +152,6 @@ func TestClient_VerifyShortCircuit_GETControl(t *testing.T) {
 // every read on a shared-endpoint API.
 func TestClient_VerifyShortCircuit_ReadOnlyPOST(t *testing.T) {
 	for _, verb := range []string{"POST", "PUT", "PATCH"} {
-		verb := verb
 		t.Run(verb, func(t *testing.T) {
 			t.Setenv("PRINTING_PRESS_VERIFY", "1")
 			t.Setenv("PRINTING_PRESS_VERIFY_LIVE_HTTP", "")

@@ -15,6 +15,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"strings"
@@ -42,9 +43,7 @@ func (c *Client) GetAll(ctx context.Context, path string, params map[string]stri
 	all := []json.RawMessage{}
 	next := path
 	nextParams := map[string]string{"per_page": "100"}
-	for k, v := range params {
-		nextParams[k] = v
-	}
+	maps.Copy(nextParams, params)
 	for pages := 0; ; pages++ {
 		if pages == maxPages {
 			return nil, &RefusedError{Cause: ErrTooManyPages}
@@ -147,7 +146,7 @@ func splitLinks(h string) []string {
 
 // parseLink reads one link's address and its rel, which Canvas writes quoted.
 func parseLink(link string) (raw, rel string) {
-	for _, part := range strings.Split(link, ";") {
+	for part := range strings.SplitSeq(link, ";") {
 		part = strings.TrimSpace(part)
 		switch {
 		case strings.HasPrefix(part, "<") && strings.HasSuffix(part, ">"):

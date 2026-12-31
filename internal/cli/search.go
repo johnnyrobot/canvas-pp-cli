@@ -16,7 +16,7 @@ import (
 // common identifier fields (title, name, identifier, id).
 // Also checks nested "document" objects for search result wrappers.
 func isNilOrEmpty(raw json.RawMessage) bool {
-	var obj map[string]interface{}
+	var obj map[string]any
 	if err := json.Unmarshal(raw, &obj); err != nil {
 		return true
 	}
@@ -37,7 +37,7 @@ func isNilOrEmpty(raw json.RawMessage) bool {
 	}
 	// Check nested "document" for search result wrappers like {score, document: {name, ...}}
 	if doc, ok := obj["document"]; ok {
-		if docMap, ok := doc.(map[string]interface{}); ok {
+		if docMap, ok := doc.(map[string]any); ok {
 			for _, key := range []string{"title", "name", "identifier", "id", "slug"} {
 				if v, ok := docMap[key]; ok && v != nil {
 					if s, ok := v.(string); ok && strings.TrimSpace(s) != "" {

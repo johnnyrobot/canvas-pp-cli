@@ -87,19 +87,19 @@ func rejectUnresolvedPathParams(path string, allowedTemplateVars map[string]stri
 			return nil
 		}
 		rest := path[start+1:]
-		end := strings.IndexByte(rest, '}')
-		if end < 0 {
+		before, after, ok := strings.Cut(rest, "}")
+		if !ok {
 			return nil
 		}
-		name := rest[:end]
+		name := before
 		if _, ok := allowedTemplateVars[name]; ok {
-			path = rest[end+1:]
+			path = after
 			continue
 		}
 		if isPathPlaceholderName(name) {
 			return fmt.Errorf("unresolved path parameter {%s}", name)
 		}
-		path = rest[end+1:]
+		path = after
 	}
 }
 
@@ -269,16 +269,17 @@ func (c *Client) validateCachedRequestAuth(ctx context.Context) error {
 }
 
 func (c *Client) cacheKey(path string, params map[string]string) string {
-	key := path
-	key += "|base_url=" + c.BaseURL
+	var key strings.Builder
+	key.WriteString(path)
+	key.WriteString("|base_url=" + c.BaseURL)
 	if c.Config != nil {
-		key += "|auth_source=" + c.Config.AuthSource
+		key.WriteString("|auth_source=" + c.Config.AuthSource)
 		if authHeader := c.Config.AuthHeader(); authHeader != "" {
 			authHash := sha256.Sum256([]byte(authHeader))
-			key += "|auth=" + hex.EncodeToString(authHash[:8])
+			key.WriteString("|auth=" + hex.EncodeToString(authHash[:8]))
 		}
 		if c.Config.Path != "" {
-			key += "|config_path=" + c.Config.Path
+			key.WriteString("|config_path=" + c.Config.Path)
 		}
 	}
 	paramKeys := make([]string, 0, len(params))
@@ -287,9 +288,9 @@ func (c *Client) cacheKey(path string, params map[string]string) string {
 	}
 	sort.Strings(paramKeys)
 	for _, k := range paramKeys {
-		key += k + "=" + params[k]
+		key.WriteString(k + "=" + params[k])
 	}
-	h := sha256.Sum256([]byte(key))
+	h := sha256.Sum256([]byte(key.String()))
 	return hex.EncodeToString(h[:8])
 }
 
@@ -711,7 +712,7 @@ func (c *Client) dryRun(method, targetURL, path string, params map[string]string
 		if bodyContentType == formContentType {
 			fmt.Fprintf(os.Stderr, "  Content-Type: %s\n", bodyContentType)
 			fmt.Fprintf(os.Stderr, "  Body:\n")
-			for _, pair := range strings.Split(string(body), "&") {
+			for pair := range strings.SplitSeq(string(body), "&") {
 				name, value, _ := strings.Cut(pair, "=")
 				decodedName, err := url.QueryUnescape(name)
 				if err != nil {
@@ -762,7 +763,7 @@ func authHeaderLooksLikePlaceholderCredential(header string) bool {
 	if !strings.Contains(header, "<") && !strings.Contains(header, "YOUR_TOKEN_HERE") && !strings.Contains(header, "your-token") && !strings.Contains(header, "your-key") {
 		return false
 	}
-	for _, field := range strings.Fields(header) {
+	for field := range strings.FieldsSeq(header) {
 		field = strings.Trim(field, `"'`)
 		if idx := strings.LastIndex(field, "="); idx >= 0 {
 			field = field[idx+1:]
@@ -881,8 +882,8 @@ func sanitizeJSONResponse(body []byte) []byte {
 		[]byte("while(1);"),
 	}
 	for _, p := range prefixes {
-		if bytes.HasPrefix(body, p) {
-			body = bytes.TrimPrefix(body, p)
+		if after, ok := bytes.CutPrefix(body, p); ok {
+			body = after
 			body = bytes.TrimLeft(body, " \t\r\n")
 			break
 		}

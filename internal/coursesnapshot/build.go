@@ -13,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"slices"
 
 	"github.com/johnnyrobot/canvas-pp-cli/internal/client"
 	"github.com/johnnyrobot/canvas-pp-cli/internal/sandbox"
@@ -206,10 +207,8 @@ func readList[T any](ctx context.Context, c *client.Client, path string, params 
 
 func hasAny(have []string, want ...string) bool {
 	for _, h := range have {
-		for _, w := range want {
-			if h == w {
-				return true
-			}
+		if slices.Contains(want, h) {
+			return true
 		}
 	}
 	return false

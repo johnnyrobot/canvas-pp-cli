@@ -33,12 +33,12 @@ func ParseDeliverSink(spec string) (DeliverSink, error) {
 	if spec == "" || spec == "stdout" {
 		return DeliverSink{Scheme: "stdout"}, nil
 	}
-	idx := strings.Index(spec, ":")
-	if idx == -1 {
+	before, after, ok := strings.Cut(spec, ":")
+	if !ok {
 		return DeliverSink{}, fmt.Errorf("unknown --deliver sink %q: expected scheme:target (supported: stdout, file:<path>, webhook:<url>)", spec)
 	}
-	scheme := spec[:idx]
-	target := spec[idx+1:]
+	scheme := before
+	target := after
 	switch scheme {
 	case "file":
 		if target == "" {

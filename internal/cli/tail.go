@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"slices"
 	"syscall"
 	"time"
 
@@ -61,13 +62,7 @@ native streaming instead of polling.`,
 			// non-zero exit (and the valid set) beats warning once per poll
 			// forever. Also satisfies the invalid-argument contract the dogfood
 			// error-path probe checks.
-			knownResource := false
-			for _, r := range tailKnownResources() {
-				if r == resource {
-					knownResource = true
-					break
-				}
-			}
+			knownResource := slices.Contains(tailKnownResources(), resource)
 			if !knownResource {
 				return fmt.Errorf("unknown resource %q; known resources: %v", resource, tailKnownResources())
 			}

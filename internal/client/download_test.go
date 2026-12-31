@@ -109,8 +109,7 @@ func TestDownloadFileRefusesURLOffGateway(t *testing.T) {
 	if err == nil {
 		t.Fatal("a file address outside Canvas Builder was fetched")
 	}
-	var refused *RefusedError
-	if !errors.As(err, &refused) {
+	if _, ok := errors.AsType[*RefusedError](err); !ok {
 		t.Fatalf("got %T (%v), want a RefusedError", err, err)
 	}
 	if !strings.Contains(err.Error(), "only talks to Canvas Builder at") {
@@ -138,8 +137,7 @@ func TestDownloadFileRefusesURLThatIsntAFile(t *testing.T) {
 
 	var got bytes.Buffer
 	_, _, err := c.DownloadFile(context.Background(), 7, 31, &got)
-	var refused *RefusedError
-	if !errors.As(err, &refused) {
+	if _, ok := errors.AsType[*RefusedError](err); !ok {
 		t.Fatalf("got %T (%v), want a RefusedError", err, err)
 	}
 	for _, rec := range f.Requests() {

@@ -43,7 +43,7 @@ func stepWrites(root *cobra.Command, command string) bool {
 // separated tokens count, so a flag name has to stand on its own.
 func lineFlags(line string) []string {
 	var out []string
-	for _, tok := range strings.Fields(line) {
+	for tok := range strings.FieldsSeq(line) {
 		if !strings.HasPrefix(tok, "--") {
 			continue
 		}

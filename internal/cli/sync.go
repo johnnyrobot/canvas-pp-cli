@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -212,14 +213,12 @@ Resource scoping:
 
 			var wg sync.WaitGroup
 			for i := 0; i < concurrency; i++ {
-				wg.Add(1)
-				go func() {
-					defer wg.Done()
+				wg.Go(func() {
 					for resource := range work {
 						res := syncResource(cmd.Context(), c, db, resource, sinceTS, full, maxPages, effectiveLatestOnly, userParams, syncEventWriter)
 						results <- res
 					}
-				}()
+				})
 			}
 
 			// Enqueue all resources
@@ -435,7 +434,7 @@ func syncResource(ctx context.Context, c interface {
 
 	cursor := existingCursor
 	pageSize := determinePaginationDefaults()
-	var progressCount int64
+	var progressCount atomic.Int64
 	pagesFetched := 0
 	lastNextCursor := ""
 	capExitHit := false
@@ -594,7 +593,7 @@ func syncResource(ctx context.Context, c interface {
 		}
 
 		totalCount += stored
-		atomic.AddInt64(&progressCount, int64(stored))
+		progressCount.Add(int64(stored))
 		if resourceSupportsPagination(resource) && nextCursor == "" && pageSize.cursorParam != "offset" && len(items) >= pageSize.limit && pageMayHaveMore(data) {
 			emitSyncMissingPaginationCursorWarning(syncEvents, humanFriendly, resource, "")
 		}
@@ -603,15 +602,15 @@ func syncResource(ctx context.Context, c interface {
 		currentRate := c.RateLimit()
 		if humanFriendly {
 			if currentRate > 0 {
-				fmt.Fprintf(os.Stderr, "\r  %s: %d synced [%.1f req/s]", resource, atomic.LoadInt64(&progressCount), currentRate)
+				fmt.Fprintf(os.Stderr, "\r  %s: %d synced [%.1f req/s]", resource, progressCount.Load(), currentRate)
 			} else {
-				fmt.Fprintf(os.Stderr, "\r  %s: %d synced", resource, atomic.LoadInt64(&progressCount))
+				fmt.Fprintf(os.Stderr, "\r  %s: %d synced", resource, progressCount.Load())
 			}
 		} else {
 			if currentRate > 0 {
-				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d,"rate_rps":%.1f}`+"\n", resource, atomic.LoadInt64(&progressCount), currentRate)
+				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d,"rate_rps":%.1f}`+"\n", resource, progressCount.Load(), currentRate)
 			} else {
-				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d}`+"\n", resource, atomic.LoadInt64(&progressCount))
+				fmt.Fprintf(syncEvents, `{"event":"sync_progress","resource":"%s","fetched":%d}`+"\n", resource, progressCount.Load())
 			}
 		}
 
@@ -1049,10 +1048,8 @@ func isZeroCountField(key string, raw json.RawMessage) bool {
 }
 
 func isNullPageItemCandidateKey(key string) bool {
-	for _, itemKey := range pageItemKeys {
-		if key == itemKey {
-			return true
-		}
+	if slices.Contains(pageItemKeys, key) {
+		return true
 	}
 	return !pageEnvelopeMetadataKeys[key]
 }

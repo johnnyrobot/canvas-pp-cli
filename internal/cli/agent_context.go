@@ -5,6 +5,7 @@ package cli
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"sort"
 
@@ -203,9 +204,7 @@ func collectAgentCommands(c *cobra.Command) []agentContextCommand {
 		// omitempty in the struct tag.
 		if len(sub.Annotations) > 0 {
 			entry.Annotations = make(map[string]string, len(sub.Annotations))
-			for k, v := range sub.Annotations {
-				entry.Annotations[k] = v
-			}
+			maps.Copy(entry.Annotations, sub.Annotations)
 		}
 		sub.Flags().VisitAll(func(f *pflag.Flag) {
 			entry.Flags = append(entry.Flags, agentContextFlag{

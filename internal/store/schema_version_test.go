@@ -188,7 +188,7 @@ func TestMigrate_ConcurrentFreshDB(t *testing.T) {
 	errs := make(chan error, n)
 	var wg sync.WaitGroup
 	wg.Add(n)
-	for i := 0; i < n; i++ {
+	for range n {
 		go func() {
 			defer wg.Done()
 			s, err := Open(dbPath)

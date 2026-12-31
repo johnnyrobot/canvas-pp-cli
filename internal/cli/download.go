@@ -174,8 +174,7 @@ course folder.`,
 				// A refusal this CLI made before fetching: the message is the
 				// whole sentence and the status is 0, because nothing was sent
 				// for Canvas Builder to answer.
-				var refused *client.RefusedError
-				if errors.As(err, &refused) {
+				if refused, ok := errors.AsType[*client.RefusedError](err); ok {
 					classified := refusedErr(refused.Error(), 0)
 					writeRefusalEnvelope(flags, classified)
 					return classified
