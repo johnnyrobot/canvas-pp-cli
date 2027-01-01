@@ -12,5 +12,5 @@
     "internal/cli/access_tokens_create.go",
     "internal/cli/access_tokens_destroy.go"
   ],
-  "validated_outcome": "go build, go vet and the full test suite pass; the golden files under internal/cli/testdata are unchanged. WP-18: 511 files converted (read tails). WP-19: 387 files converted (write tails)."
+  "validated_outcome": "go build, go vet and the full test suite pass; the golden files under internal/cli/testdata are unchanged. WP-18: 511 files converted (read tails). WP-19: 387 files converted (write tails). WP-20: 117 files converted (delete tails). Binaries: plain 25,770,802 B; release-flag (CGO_ENABLED=0 go build -trimpath -ldflags \"-s -w\") 17,523,682 B; --help 0.01 s wall."
 }
