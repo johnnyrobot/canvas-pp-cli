@@ -64,8 +64,7 @@ func TestStampedBinaryFailsClosed(t *testing.T) {
 		if err == nil {
 			return 0, stderr.String()
 		}
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 			return exitErr.ExitCode(), stderr.String()
 		}
 		t.Fatalf("run %s: %v", filepath.Base(bin), err)

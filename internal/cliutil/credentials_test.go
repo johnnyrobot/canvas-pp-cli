@@ -278,13 +278,11 @@ func TestConcurrentCredentialWritersLeaveParseableCredentials(t *testing.T) {
 		{cfgA, "alpha-secret"},
 		{cfgB, "bravo-secret"},
 	} {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			if err := saveConfigCredential(tc.cfg, tc.token); err != nil {
 				t.Errorf("save credential %s: %v", tc.token, err)
 			}
-		}()
+		})
 	}
 	wg.Wait()
 	creds, ok, err := cliutil.LoadCredentials()

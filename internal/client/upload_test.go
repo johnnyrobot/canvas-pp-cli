@@ -184,8 +184,7 @@ func TestUploadFileRefusesUploadURLOffGateway(t *testing.T) {
 	if err == nil {
 		t.Fatal("want a refusal for an upload address off the gateway")
 	}
-	var refused *RefusedError
-	if !errors.As(err, &refused) {
+	if _, ok := errors.AsType[*RefusedError](err); !ok {
 		t.Fatalf("error = %T (%v), want a *RefusedError", err, err)
 	}
 	if !strings.Contains(err.Error(), "only talks to Canvas Builder at") {
@@ -209,8 +208,7 @@ func TestUploadFileLostAnswerIsUnknown(t *testing.T) {
 	path := fileOfSize(t, t.TempDir(), "diagram.png", 1024)
 
 	_, err := c.UploadFile(context.Background(), 7, UploadRequest{Path: path})
-	var unknown *OutcomeUnknownError
-	if !errors.As(err, &unknown) {
+	if _, ok := errors.AsType[*OutcomeUnknownError](err); !ok {
 		t.Fatalf("error = %T (%v), want an *OutcomeUnknownError", err, err)
 	}
 	var posts int

@@ -291,9 +291,9 @@ func expandTilde(path string) string {
 		}
 		return path
 	}
-	if strings.HasPrefix(path, "~/") {
+	if after, ok := strings.CutPrefix(path, "~/"); ok {
 		if home, err := os.UserHomeDir(); err == nil {
-			return filepath.Join(home, strings.TrimPrefix(path, "~/"))
+			return filepath.Join(home, after)
 		}
 	}
 	return path

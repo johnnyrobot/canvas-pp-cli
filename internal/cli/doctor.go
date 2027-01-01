@@ -34,10 +34,7 @@ func looksLikeDoctorInterstitial(body []byte) string {
 	if len(body) == 0 {
 		return ""
 	}
-	limit := len(body)
-	if limit > 8192 {
-		limit = 8192
-	}
+	limit := min(len(body), 8192)
 	prefix := strings.ToLower(string(body[:limit]))
 	if !strings.Contains(prefix, "<title") {
 		// Every bot interstitial we recognize sets a <title>; bodies without

@@ -146,7 +146,9 @@ func resolveReadWithStrategy(ctx context.Context, c *client.Client, flags *rootF
 	default: // "auto"
 		data, err := c.GetWithHeaders(ctx, path, params, headers)
 		if err == nil {
-			writeThroughCache(ctx, resourceType, data)
+			if !flags.dryRun {
+				writeThroughCache(ctx, resourceType, data)
+			}
 			return data, attachFreshness(DataProvenance{Source: "live"}, flags), nil
 		}
 		if !isNetworkError(err) {

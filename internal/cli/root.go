@@ -69,8 +69,7 @@ type rootFlags struct {
 	deliverSink DeliverSink
 }
 
-// RootCmd returns the Cobra command tree without executing it. The MCP server
-// uses this to mirror every user-facing command as an agent tool.
+// RootCmd returns the Cobra command tree without executing it. Tests build the tree with it.
 func RootCmd() *cobra.Command {
 	var flags rootFlags
 	return newRootCmd(&flags)
@@ -85,8 +84,8 @@ func Execute() error {
 	if err != nil && strings.Contains(err.Error(), "unknown flag") {
 		msg := err.Error()
 		// Extract the flag name from the error message (e.g., "unknown flag: --foob")
-		if idx := strings.Index(msg, "unknown flag: "); idx >= 0 {
-			flagStr := strings.TrimSpace(msg[idx+len("unknown flag: "):])
+		if _, after, ok := strings.Cut(msg, "unknown flag: "); ok {
+			flagStr := strings.TrimSpace(after)
 			if suggestion := suggestFlag(flagStr, rootCmd); suggestion != "" {
 				// Cobra already printed `Error: unknown flag: --foob` before
 				// returning; the wrap below attaches the hint to err.Error()
@@ -469,23 +468,23 @@ func (f *rootFlags) printTable(w *cobra.Command, headers []string, rows [][]stri
 		return fmt.Errorf("use printJSON for JSON output")
 	}
 	tw := tabwriter.NewWriter(w.OutOrStdout(), 2, 4, 2, ' ', 0)
-	header := ""
+	var header strings.Builder
 	for i, h := range headers {
 		if i > 0 {
-			header += "\t"
+			header.WriteString("\t")
 		}
-		header += h
+		header.WriteString(h)
 	}
-	fmt.Fprintln(tw, header)
+	fmt.Fprintln(tw, header.String())
 	for _, row := range rows {
-		line := ""
+		var line strings.Builder
 		for i, cell := range row {
 			if i > 0 {
-				line += "\t"
+				line.WriteString("\t")
 			}
-			line += cell
+			line.WriteString(cell)
 		}
-		fmt.Fprintln(tw, line)
+		fmt.Fprintln(tw, line.String())
 	}
 	return tw.Flush()
 }

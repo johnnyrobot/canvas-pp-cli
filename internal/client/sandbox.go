@@ -159,8 +159,7 @@ func (e *refusalError) Unwrap() error { return e.err }
 // unwrapped: the caller should see the message, not net/http's url.Error
 // envelope around it.
 func refusal(err error) (error, bool) {
-	var r *refusalError
-	if errors.As(err, &r) {
+	if r, ok := errors.AsType[*refusalError](err); ok {
 		return r.err, true
 	}
 	return nil, false

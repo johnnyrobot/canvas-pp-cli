@@ -13,8 +13,9 @@ build-sandbox:
 test:
 	go test ./...
 
+# The same linter version CI runs.
 lint:
-	golangci-lint run
+	go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run
 
 install:
 	go install ./cmd/canvas-pp-cli

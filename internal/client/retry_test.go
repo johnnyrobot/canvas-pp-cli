@@ -100,8 +100,7 @@ func TestPostNotRetriedAfter5xx(t *testing.T) {
 	if status != http.StatusInternalServerError || apiError.StatusCode != http.StatusInternalServerError {
 		t.Fatalf("status = %d, APIError.StatusCode = %d, want 500 for both", status, apiError.StatusCode)
 	}
-	var unknown *OutcomeUnknownError
-	if errors.As(err, &unknown) {
+	if _, ok := errors.AsType[*OutcomeUnknownError](err); ok {
 		t.Fatal("a 500 is an answer, so the outcome is not unknown")
 	}
 	if n := countRequests(f, http.MethodPost); n != 1 {
@@ -142,8 +141,7 @@ func TestSandboxPutDeleteNotRetried(t *testing.T) {
 		c := sandboxClient(t, f, gatewaytest.WorkspaceOpts{}, 5*time.Second)
 
 		_, _, err := c.Put(context.Background(), "/api/v1/courses/7/pages/week-1", map[string]any{"wiki_page[title]": "Week 1"})
-		var unknown *OutcomeUnknownError
-		if !errors.As(err, &unknown) {
+		if _, ok := errors.AsType[*OutcomeUnknownError](err); !ok {
 			t.Fatalf("err = %v (%T), want an OutcomeUnknownError", err, err)
 		}
 		if n := countRequests(f, http.MethodPut); n != 1 {
@@ -160,8 +158,7 @@ func TestSandboxPutDeleteNotRetried(t *testing.T) {
 		if err == nil {
 			t.Fatal("want an error when every attempt is dropped")
 		}
-		var unknown *OutcomeUnknownError
-		if errors.As(err, &unknown) {
+		if _, ok := errors.AsType[*OutcomeUnknownError](err); ok {
 			t.Fatal("outside Canvas Builder a dropped PUT is retried, not reported as unknown")
 		}
 		if n := countRequests(f, http.MethodPut); n < 2 || n > 4 {

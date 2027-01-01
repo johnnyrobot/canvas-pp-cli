@@ -236,9 +236,9 @@ func uploadHTTPClient(c *client.Client) *http.Client {
 func detectMigrationType(path string) (string, error) {
 	zr, err := zip.OpenReader(path)
 	if err != nil {
-		return "", fmt.Errorf("%s is not a zip/imscc package (%v); pass --type to choose a migration type", filepath.Base(path), err)
+		return "", fmt.Errorf("%s is not a zip/imscc package (%w); pass --type to choose a migration type", filepath.Base(path), err)
 	}
-	defer zr.Close()
+	defer func() { _ = zr.Close() }()
 	hasManifest := false
 	for _, f := range zr.File {
 		name := strings.TrimPrefix(f.Name, "./")
@@ -424,9 +424,11 @@ func (r *courseImporter) refreshUpload(ctx context.Context, id, size int64) (*cm
 // uploadOnce performs steps 2 and 3 and returns the confirmed attachment id.
 func (r *courseImporter) uploadOnce(ctx context.Context, pre *cmPreAttachment) (int64, error) {
 	if pre == nil || pre.UploadURL == "" {
+		//nolint:staticcheck // user-facing message
 		return 0, fmt.Errorf("Canvas returned no upload_url")
 	}
 	if pre.Error {
+		//nolint:staticcheck // user-facing message
 		return 0, fmt.Errorf("Canvas rejected the upload: %s", pre.Message)
 	}
 	req, err := r.buildUploadRequest(ctx, pre)
@@ -437,7 +439,7 @@ func (r *courseImporter) uploadOnce(ctx context.Context, pre *cmPreAttachment) (
 	if err != nil {
 		return 0, fmt.Errorf("uploading file: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 
 	switch {
@@ -498,13 +500,13 @@ func (r *courseImporter) buildUploadRequest(ctx context.Context, pre *cmPreAttac
 	}
 	info, err := f.Stat()
 	if err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	body := io.MultiReader(bytes.NewReader(headBytes), f, strings.NewReader(tail))
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, pre.UploadURL, readCloser{body, f})
 	if err != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, err
 	}
 	req.ContentLength = int64(len(headBytes)) + info.Size() + int64(len(tail))

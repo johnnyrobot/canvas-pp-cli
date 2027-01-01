@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -150,12 +151,7 @@ func anyValue(fields map[string]any, want string, keys ...string) bool {
 // anyBlank reports whether keys is present with a blank value: null, empty or
 // only whitespace, zero-width characters included.
 func anyBlank(fields map[string]any, keys ...string) bool {
-	for _, v := range values(fields, keys...) {
-		if isBlank(v) {
-			return true
-		}
-	}
-	return false
+	return slices.ContainsFunc(values(fields, keys...), isBlank)
 }
 
 func isBlank(v any) bool {

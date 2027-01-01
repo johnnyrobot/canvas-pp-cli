@@ -179,8 +179,8 @@ func formatGroupByFields(fields map[string]struct{}) string {
 	var aliases []string
 	for name := range fields {
 		names = append(names, name)
-		if strings.HasSuffix(name, "_id") {
-			alias := strings.TrimSuffix(name, "_id")
+		if before, ok := strings.CutSuffix(name, "_id"); ok {
+			alias := before
 			if alias != "" {
 				if _, exists := fields[alias]; !exists {
 					aliases = append(aliases, alias)

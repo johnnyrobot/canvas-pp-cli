@@ -42,7 +42,6 @@ func TestIsCobraUsageError(t *testing.T) {
 		{"app msg containing 'invalid argument' as prose", errors.New("invalid argument provided to handler at /foo"), false},
 	}
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			if got := isCobraUsageError(tc.errIn); got != tc.want {
@@ -182,13 +181,12 @@ func TestFilterFields(t *testing.T) {
 		},
 	}
 	for _, tc := range cases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			got := filterFields(json.RawMessage(tc.input), tc.fields)
 			// Normalize both sides through json.Unmarshal+Marshal so
 			// map-iteration order does not produce false negatives.
-			var gotV, wantV interface{}
+			var gotV, wantV any
 			if err := json.Unmarshal(got, &gotV); err != nil {
 				t.Fatalf("got is invalid json: %v (raw=%s)", err, string(got))
 			}

@@ -11,12 +11,13 @@ permissions:
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-go@v5
         with:
-          # Must stay >= 1.27.3. These are all fixed in the toolchain rather
+          # Must stay >= 1.27.5. These are all fixed in the toolchain rather
           # than in our code, so the pin is the only lever:
           #   GO-2026-5856  Encrypted Client Hello privacy leak (crypto/tls)
           #   GO-2026-6218  net/url
@@ -34,9 +35,13 @@ jobs:
           #   GO-2026-6612  double flow-control refund on HTTP/2 streams (net/http)
           #   GO-2026-6613  HTTP/1 server desync after a 2xx CONNECT response (net/http)
           #   GO-2026-6617  HTTP/2 server crash from an HPACK encoder race (net/http)
-          # Fixed in 1.27.3 — this one is why the pin is .3 and not .2:
+          # Fixed in 1.27.3:
           #   GO-2026-6809  distrust compromised intermediate certificates (crypto/x509)
-          go-version: '1.27.3'
+          # Fixed in 1.27.4 and 1.27.5 — these are why the pin is .5:
+          #   GO-2026-6859, GO-2026-7049, GO-2026-7051  (net/http)
+          #   GO-2026-7052  (net/http HTTP/2)
+          #   GO-2026-7038  (encoding/json)
+          go-version: '1.27.5'
           check-latest: true
 
       - name: Build
@@ -44,6 +49,9 @@ jobs:
 
       - name: Vet
         run: go vet ./...
+
+      - name: Lint
+        run: go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run
 
       - name: Test
         run: go test ./...

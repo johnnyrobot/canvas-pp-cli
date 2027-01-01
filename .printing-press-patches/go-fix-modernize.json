@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "id": "go-fix-modernize",
+  "applied_at": "2026-12-31",
+  "base_run_id": "20260622-151431-06e611a5",
+  "base_printing_press_version": "4.25.0",
+  "summary": "Apply the Go modernizers (go fix ./...): strings.Cut, maps.Copy, slices.Contains/SplitSeq, errors.AsType, atomic.Int64, wg.Go and similar across 39 files.",
+  "reason": "The repo targets Go 1.27; go fix rewrites idioms that are now built into the toolchain (e.g. strings.Cut for IndexByte, maps.Copy for manual loops). Behavior is unchanged; generated files carry the same DO NOT EDIT header.",
+  "files": [
+    "internal/cli/agent_context.go",
+    "internal/cli/analytics.go",
+    "internal/cli/deliver.go",
+    "internal/cli/doctor.go",
+    "internal/cli/feedback.go",
+    "internal/cli/helpers.go",
+    "internal/cli/root.go",
+    "internal/cli/root_test.go",
+    "internal/cli/search.go",
+    "internal/cli/sync.go",
+    "internal/cli/tail.go",
+    "internal/client/client.go",
+    "internal/client/client_test.go",
+    "internal/client/client_verify_short_circuit_test.go",
+    "internal/cliutil/cliutil_test.go",
+    "internal/cliutil/credentials_test.go",
+    "internal/cliutil/paths.go",
+    "internal/config/config.go",
+    "internal/store/schema_version_test.go",
+    "internal/store/upsert_batch_test.go"
+  ],
+  "validated_outcome": "Gate passes; gofmt -l prints only the three pre-existing unsorted files (internal/cli/helpers.go, internal/cli/sync.go, internal/client/client.go); git diff --stat internal/cli/testdata is empty; net +114/-182 across 39 files."
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 2,
+  "id": "remove-uncalled-client-methods",
+  "applied_at": "2026-12-31",
+  "base_run_id": "20260622-151431-06e611a5",
+  "base_printing_press_version": "4.25.0",
+  "summary": "Remove 17 uncalled client methods from internal/client/client.go.",
+  "reason": "Each of the 17 methods was flagged by git grep as having zero call sites in source and tests; they were dead wrappers over do/doRead left by the generator.",
+  "files": [
+    "internal/client/client.go"
+  ],
+  "validated_outcome": "Gate passes (go build ./... && go vet ./... && go test -count=1 ./...); top-level tests unchanged from baseline; no call sites remain."
+}

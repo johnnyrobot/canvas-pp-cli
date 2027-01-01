@@ -4,7 +4,6 @@
 package cliutil
 
 import (
-	"fmt"
 	"math"
 	"net/http"
 	"strconv"
@@ -103,27 +102,6 @@ func (l *AdaptiveLimiter) Rate() float64 {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.rate
-}
-
-// RateLimitError signals an upstream returned 429 after retries were
-// exhausted. Callers must surface this as a hard error rather than empty
-// results — empty-on-throttle is indistinguishable from "no data exists"
-// and silently corrupts downstream queries.
-type RateLimitError struct {
-	URL        string
-	RetryAfter time.Duration
-	Body       string
-}
-
-func (e *RateLimitError) Error() string {
-	msg := fmt.Sprintf("rate limited: HTTP 429 for %s", e.URL)
-	if e.RetryAfter > 0 {
-		msg += fmt.Sprintf("; retry after %s", e.RetryAfter)
-	}
-	if body := strings.TrimSpace(e.Body); body != "" {
-		msg += ": " + body
-	}
-	return msg
 }
 
 // MaxRetryWait caps the wait derived from a Retry-After header so a buggy

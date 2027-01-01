@@ -33,10 +33,7 @@ func listOf(f *gatewaytest.Fake, path string, total int) {
 		if v := r.URL.Query().Get("per_page"); v != "" {
 			perPage, _ = strconv.Atoi(v)
 		}
-		last := (total + perPage - 1) / perPage
-		if last < 1 {
-			last = 1
-		}
+		last := max((total+perPage-1)/perPage, 1)
 		if page < last {
 			w.Header().Set("Link", fmt.Sprintf(`<%s%s?page=%d&per_page=%d>; rel="next", <%s%s?page=%d&per_page=%d>; rel="last"`,
 				f.URL, path, page+1, perPage, f.URL, path, last, perPage))

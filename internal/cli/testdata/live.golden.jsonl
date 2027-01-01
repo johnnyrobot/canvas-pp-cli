@@ -1,0 +1,18 @@
+{"code":0,"mode":"","path":"access-tokens show","stderr":"","stdout":"{\n  \"meta\": {\n    \"source\": \"live\"\n  },\n  \"results\": {\n    \"id\": 2,\n    \"purpose\": \"p\"\n  }\n}\n"}
+{"code":0,"mode":"--json","path":"access-tokens show","stderr":"","stdout":"{\n  \"meta\": {\n    \"source\": \"live\"\n  },\n  \"results\": {\n    \"id\": 2,\n    \"purpose\": \"p\"\n  }\n}\n"}
+{"code":0,"mode":"--agent","path":"access-tokens show","stderr":"","stdout":"{\n  \"meta\": {\n    \"source\": \"live\"\n  },\n  \"results\": {\n    \"id\": 2,\n    \"purpose\": \"p\"\n  }\n}\n"}
+{"code":0,"mode":"--csv","path":"access-tokens show","stderr":"","stdout":"{\"id\":2,\"purpose\":\"p\"}\n"}
+{"code":0,"mode":"--plain","path":"access-tokens show","stderr":"","stdout":"{\n  \"id\": 2,\n  \"purpose\": \"p\"\n}\n"}
+{"code":0,"mode":"--quiet","path":"access-tokens show","stderr":"","stdout":""}
+{"code":0,"mode":"","path":"access-tokens create","stderr":"","stdout":"{\n  \"action\": \"post\",\n  \"data\": {\n    \"id\": 3,\n    \"purpose\": \"p\"\n  },\n  \"path\": \"/api/v1/users/1/tokens\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--json","path":"access-tokens create","stderr":"","stdout":"{\n  \"action\": \"post\",\n  \"data\": {\n    \"id\": 3,\n    \"purpose\": \"p\"\n  },\n  \"path\": \"/api/v1/users/1/tokens\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--agent","path":"access-tokens create","stderr":"","stdout":"{\n  \"action\": \"post\",\n  \"data\": {\n    \"id\": 3,\n    \"purpose\": \"p\"\n  },\n  \"path\": \"/api/v1/users/1/tokens\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--csv","path":"access-tokens create","stderr":"","stdout":"{\"id\":3,\"purpose\":\"p\"}\n"}
+{"code":0,"mode":"--plain","path":"access-tokens create","stderr":"","stdout":"{\n  \"id\": 3,\n  \"purpose\": \"p\"\n}\n"}
+{"code":0,"mode":"--quiet","path":"access-tokens create","stderr":"","stdout":""}
+{"code":0,"mode":"","path":"access-tokens destroy","stderr":"","stdout":"{\n  \"action\": \"delete\",\n  \"data\": {\n    \"id\": 2\n  },\n  \"path\": \"/api/v1/users/1/tokens/2\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--json","path":"access-tokens destroy","stderr":"","stdout":"{\n  \"action\": \"delete\",\n  \"data\": {\n    \"id\": 2\n  },\n  \"path\": \"/api/v1/users/1/tokens/2\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--agent","path":"access-tokens destroy","stderr":"","stdout":"{\n  \"action\": \"delete\",\n  \"data\": {\n    \"id\": 2\n  },\n  \"path\": \"/api/v1/users/1/tokens/2\",\n  \"resource\": \"access_tokens\",\n  \"status\": 200,\n  \"success\": true\n}\n"}
+{"code":0,"mode":"--csv","path":"access-tokens destroy","stderr":"","stdout":"{\"id\":2}\n"}
+{"code":0,"mode":"--plain","path":"access-tokens destroy","stderr":"","stdout":"{\n  \"id\": 2\n}\n"}
+{"code":0,"mode":"--quiet","path":"access-tokens destroy","stderr":"","stdout":""}

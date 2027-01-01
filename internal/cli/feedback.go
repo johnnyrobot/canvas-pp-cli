@@ -217,7 +217,7 @@ func newFeedbackListCmd(flags *rootFlags) *cobra.Command {
 				return err
 			}
 			var entries []FeedbackEntry
-			for _, line := range strings.Split(string(data), "\n") {
+			for line := range strings.SplitSeq(string(data), "\n") {
 				line = strings.TrimSpace(line)
 				if line == "" {
 					continue

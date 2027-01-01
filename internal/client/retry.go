@@ -76,8 +76,7 @@ func resendUnsafe(method string, sandboxMode bool) bool {
 // isDialError reports a failure to open the connection, where the request was
 // never written and so cannot have been applied.
 func isDialError(err error) bool {
-	var op *net.OpError
-	if errors.As(err, &op) {
+	if op, ok := errors.AsType[*net.OpError](err); ok {
 		return op.Op == "dial"
 	}
 	return false

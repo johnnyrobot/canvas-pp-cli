@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/johnnyrobot/canvas-pp-cli/internal/cliutil"
@@ -60,10 +61,8 @@ var courseTraceablePrefixes = []string{
 // Canvas Builder has open, so offering it would waste an agent's turn on a
 // refusal it could not have predicted.
 func courseTraceable(pathTemplate string) bool {
-	for _, exact := range courseTraceableExact {
-		if pathTemplate == exact {
-			return true
-		}
+	if slices.Contains(courseTraceableExact, pathTemplate) {
+		return true
 	}
 	for _, prefix := range courseTraceablePrefixes {
 		if strings.HasPrefix(pathTemplate, prefix) {
@@ -148,7 +147,7 @@ func hideUntraceable(parent *cobra.Command) {
 // "auth set-token", and returns the command or nil.
 func findCommandByRoute(root *cobra.Command, route string) *cobra.Command {
 	cur := root
-	for _, name := range strings.Fields(route) {
+	for name := range strings.FieldsSeq(route) {
 		var next *cobra.Command
 		for _, sub := range cur.Commands() {
 			if sub.Name() == name {
@@ -204,15 +203,11 @@ func (f *rootFlags) sandboxPreRun(cmd *cobra.Command) error {
 // or "" when it may run.
 func (f *rootFlags) sandboxRefusal(cmd *cobra.Command) string {
 	route := commandRoute(cmd)
-	for _, name := range studentDataCommands {
-		if route == name {
-			return sandbox.MsgStudentData
-		}
+	if slices.Contains(studentDataCommands, route) {
+		return sandbox.MsgStudentData
 	}
-	for _, name := range tokenCommands {
-		if route == name {
-			return sandbox.MsgTokenManaged
-		}
+	if slices.Contains(tokenCommands, route) {
+		return sandbox.MsgTokenManaged
 	}
 	if f.deliverSink.Scheme == "webhook" {
 		return sandbox.MsgStaysLocal

@@ -15,6 +15,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 	"io"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -303,8 +304,7 @@ func syncErrorJSON(resource, parent string, err error) string {
 		Parent:   parent,
 		Error:    err.Error(),
 	}
-	var apiErr *client.APIError
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 		payload.Status = apiErr.StatusCode
 		payload.Method = apiErr.Method
 		payload.Path = apiErr.Path
@@ -419,16 +419,10 @@ func (p *syncUserParams) applyTo(resource string, params map[string]string, isDe
 		return
 	}
 	if !isDependent {
-		for k, v := range p.flatGlobal {
-			params[k] = v
-		}
+		maps.Copy(params, p.flatGlobal)
 	}
-	for k, v := range p.trueGlobal {
-		params[k] = v
-	}
-	for k, v := range p.perResource[resource] {
-		params[k] = v
-	}
+	maps.Copy(params, p.trueGlobal)
+	maps.Copy(params, p.perResource[resource])
 }
 
 // validateResourceNames returns a usage-shaped error when any --resource-param
@@ -530,8 +524,7 @@ func isSyncAccessWarning(err error) (*accessWarning, bool) {
 		return nil, false
 	}
 
-	var apiErr *client.APIError
-	if errors.As(err, &apiErr) {
+	if apiErr, ok := errors.AsType[*client.APIError](err); ok {
 		switch apiErr.StatusCode {
 		case 403:
 			return &accessWarning{Status: 403, Reason: "forbidden", Message: apiErr.Body}, true
@@ -595,8 +588,7 @@ func writeRefusalEnvelope(flags *rootFlags, err error) {
 		return
 	}
 	status := 0
-	var refusal *canvasBuilderRefusal
-	if errors.As(err, &refusal) {
+	if refusal, ok := errors.AsType[*canvasBuilderRefusal](err); ok {
 		status = refusal.status
 	}
 	_ = json.NewEncoder(os.Stdout).Encode(map[string]any{
@@ -621,16 +613,14 @@ func authHint(flags *rootFlags, err error, hint string) error {
 
 // classifyAPIError maps API errors to structured exit codes with actionable hints.
 func classifyAPIError(err error, flags *rootFlags) error {
-	var typed *cliError
-	if errors.As(err, &typed) {
+	if _, ok := errors.AsType[*cliError](err); ok {
 		return err
 	}
 
 	// A change whose outcome nobody knows comes first: it isn't a status to
 	// classify, and its own sentence is the whole message. Hand-authored for
 	// Canvas Builder.
-	var unknown *client.OutcomeUnknownError
-	if errors.As(err, &unknown) {
+	if unknown, ok := errors.AsType[*client.OutcomeUnknownError](err); ok {
 		classified := outcomeUnknownErr(unknown)
 		writeOutcomeUnknownEnvelope(flags, classified)
 		return classified
@@ -642,8 +632,7 @@ func classifyAPIError(err error, flags *rootFlags) error {
 	// gateway answer can only come from a gateway. The unknown-outcome message
 	// is the one exception, and the branch above has already taken it.
 	// Hand-authored for Canvas Builder.
-	var failure *client.APIError
-	if errors.As(err, &failure) {
+	if failure, ok := errors.AsType[*client.APIError](err); ok {
 		if refusalMsg, ok := sandbox.CanvasBuilderMessage([]byte(failure.Body)); ok && refusalMsg != sandbox.MsgUnknownOutcome {
 			classified := refusedErr(refusalMsg, failure.StatusCode)
 			writeRefusalEnvelope(flags, classified)
@@ -753,7 +742,7 @@ func printJSONFiltered(w io.Writer, v any, flags *rootFlags) error {
 // Arrays are traversed element-wise: "events.shortName" keeps shortName on each event.
 func filterFields(data json.RawMessage, fields string) json.RawMessage {
 	var paths [][]string
-	for _, f := range strings.Split(fields, ",") {
+	for f := range strings.SplitSeq(fields, ",") {
 		f = strings.TrimSpace(f)
 		if f == "" {
 			continue
@@ -837,9 +826,7 @@ func filterFieldsRec(data json.RawMessage, paths [][]string) json.RawMessage {
 				}
 			}
 			if foundArray {
-				for k, v := range pending {
-					filtered[k] = v
-				}
+				maps.Copy(filtered, pending)
 			}
 		}
 		result, _ := json.Marshal(filtered)

@@ -95,7 +95,7 @@ func TestWriteMutationResponseToStore_WarnsOnlyOnce(t *testing.T) {
 	breakTheStore(t)
 
 	out := captureStderr(t, func() {
-		for i := 0; i < 5; i++ {
+		for range 5 {
 			writeMutationResponseToStore(context.Background(), "courses",
 				json.RawMessage(`{"id":"1"}`), "")
 		}
@@ -135,5 +135,30 @@ func TestWriteMutationResponseToStore_NoItemsIsSilent(t *testing.T) {
 
 	if strings.TrimSpace(out) != "" {
 		t.Errorf("nothing to mirror must not warn, got %q", out)
+	}
+}
+
+func TestDryRunReadSkipsMirror(t *testing.T) {
+	t.Setenv("CANVAS_API_TOKEN", "test-token-0000")
+	t.Setenv("CANVAS_BASE_URL", "http://canvas.invalid")
+	home := fixtureHome(t)
+	_, stderr, code := runCLI(t, "tabs", "index-2", "1", "--dry-run", "--agent", "--home", home)
+	if code != 0 || !strings.Contains(stderr, "(dry run - no request sent)") {
+		t.Fatalf("expected dry run, got exit %d: %s", code, stderr)
+	}
+	if strings.Contains(stderr, "not cached locally") {
+		t.Errorf("unexpected mirror warning: %s", stderr)
+	}
+	err := filepath.WalkDir(home, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.Name() == "data.db" {
+			t.Errorf("dry run created %s", path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }
