@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "id": "collapse-command-tails",
+  "applied_at": "2026-12-31",
+  "base_run_id": "20260622-151431-06e611a5",
+  "base_printing_press_version": "4.25.0",
+  "summary": "Move the shared finish bodies of the three reference commands into finishRead, finishWrite and finishDelete in internal/cli/endpoint_finish.go; each command file now ends with one call line. The file header stays as it is, and this record is where the divergence from the generated template is written down.",
+  "reason": "The three reference commands carried an identical ~45-line read tail and ~130-line write/delete tail inline. Moving them into three shared functions lets WP-17 convert the remaining endpoint files to the same one-line call without editing each body. The generated header is unchanged on all three files; this record, not the header, documents that the bodies are shared.",
+  "files": [
+    "internal/cli/endpoint_finish.go",
+    "internal/cli/access_tokens_show.go",
+    "internal/cli/access_tokens_create.go",
+    "internal/cli/access_tokens_destroy.go"
+  ],
+  "validated_outcome": "go build, go vet and the full test suite pass; the golden files under internal/cli/testdata are unchanged."
+}
