@@ -7,7 +7,6 @@ single finishRead/finishWrite/finishDelete call.
 import argparse
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -100,19 +99,24 @@ def check_file(path, variant, ref_tail, apply):
     tail = tail_lines(lines, call_idx)
     if is_already_converted(tail, variant):
         return "already"
+    name = None
     if variant == "read":
         if tail != ref_tail:
             return ("skip", path)
-        return "convertible"
-    # write / delete
-    name = resource_name(tail)
-    if name is None:
-        return ("skip", path)
-    copy = [line.replace(f'"{name}"', '"access_tokens"') for line in tail]
-    if variant == "write":
-        copy = [line.replace('"action":   "put",', '"action":   "post",') for line in copy]
-    if copy != ref_tail:
-        return ("skip", path)
+    else:
+        name = resource_name(tail)
+        if name is None:
+            return ("skip", path)
+        copy = [line.replace(f'"{name}"', '"access_tokens"') for line in tail]
+        if variant == "write":
+            # The one-line call takes its action from the method on the call line, so a tail
+            # that reports a different action would change the output; leave such a file alone.
+            action = method_word(lines[call_idx])
+            if not any(f'"action":   "{action}",' in line for line in tail):
+                return ("skip", path)
+            copy = [line.replace('"action":   "put",', '"action":   "post",') for line in copy]
+        if copy != ref_tail:
+            return ("skip", path)
     if apply:
         new_tail = one_line_call(variant, lines[call_idx], name)
         new_lines = lines[: call_idx + 1] + [new_tail] + lines[call_idx + 1 + len(tail):]
